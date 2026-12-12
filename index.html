@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="deco">
+  <title>منصة الدكتور يحيى محمود الرقمية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Utility Header (Static flow per design foundation) -->
+  <header>
+    <div class="prayer-bar" role="region" aria-label="ميقات الصلاة القادمة والتذكير اليومي">
+      <div class="prayer-next">
+        <i data-lucide="clock" aria-hidden="true"></i>
+        <span class="prayer-pill">الصلاة القادمة: <span id="header-prayer-name">الفجر</span> <bdi dir="ltr" class="mono" id="header-prayer-time">0:15 ص</bdi> ⏱️</span>
+        <span class="muted">متبقي: <bdi dir="ltr" class="mono" id="header-prayer-countdown">04:18:12</bdi></span>
+      </div>
+      <div class="daily-reminder-inline">
+        <span class="daily-reminder-badge">التذكير اليومي:</span>
+        <span id="header-daily-reminder">حافظ على أذكار الصباح والمساء وابدأ يومك بالاستعانة بالله</span>
+      </div>
+    </div>
+
+    <div class="page-shell" style="padding-bottom: 0;">
+      <div class="masthead">
+        <div class="flanked-kicker">الثانوية العامة — العام الدراسي ٢٠٢٦ / ٢٠٢٧</div>
+        <h1 class="brand-title">منصة الدكتور <span>يحيى محمود</span></h1>
+        <p class="brand-subtitle">منصة تعليمية متكاملة لجميع طلاب الثانوية العامة تجمع بين التحصيل العلمي المنضبط، غرف التركيز التفاعلية، والزاد الإيماني اليومي.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Channels Navigation Bar -->
+    <nav class="channels-nav" aria-label="شريط القنوات والتنقل">
+      <ul class="channels-list" id="channels-nav-list">
+        <li><button type="button" class="channel-btn is-active" data-channel="home" onclick="switchChannel('home')">الرئيسية</button></li>
+        <li><button type="button" class="channel-btn" data-channel="rooms" onclick="switchChannel('rooms')">غرفة التركيز 🎧</button></li>
+        <li><button type="button" class="channel-btn" data-channel="timer" onclick="switchChannel('timer')">المؤقت ⏱️</button></li>
+        <li><button type="button" class="channel-btn" data-channel="adhkar" onclick="switchChannel('adhkar')">الأذكار 📿</button></li>
+        <li><button type="button" class="channel-btn" data-channel="leaderboard" onclick="switchChannel('leaderboard')">الترتيب 🏆</button></li>
+        <li><button type="button" class="channel-btn" data-channel="community" onclick="switchChannel('community')">المجتمع 👥</button></li>
+        <li><button type="button" class="channel-btn" data-channel="schedule" onclick="switchChannel('schedule')">جدولي 📅</button></li>
+        <li><button type="button" class="channel-btn" data-channel="omitted" onclick="switchChannel('omitted')">ملغي 🚫</button></li>
+        <li><button type="button" class="channel-btn" data-channel="wird" onclick="switchChannel('wird')">الورد اليومي 📖</button></li>
+        <li><button type="button" class="channel-btn" data-channel="exams" onclick="switchChannel('exams')">الامتحانات 🎯</button></li>
+        <li><button type="button" class="channel-btn" data-channel="lectures" onclick="switchChannel('lectures')">المحاضرات 📚</button></li>
+        <li><button type="button" class="channel-btn" data-channel="doctor" onclick="switchChannel('doctor')">لوحة الدكتور ⚙️</button></li>
+      </ul>
+    </nav>
+
+    <!-- Global Status Toast -->
+    <div id="status-toast" class="status-toast" role="status" aria-live="polite">
+      <span id="status-toast-text"></span>
+      <button type="button" class="btn btn-ghost" style="min-height: 36px; padding: 2px 10px;" onclick="hideToast()">إغلاق</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 1. HOME CHANNEL                                                     -->
+    <!-- =================================================================== -->
+    <section id="channel-home" class="channel-view is-visible" aria-label="الرئيسية">
+      <div class="home-hero-grid">
+        <!-- Prominent Message of the Day Card -->
+        <article class="deco-frame daily-message-card">
+          <div class="flanked-kicker">رسالة اليوم</div>
+          <blockquote class="daily-message-quote" id="home-daily-message">«إن الله لا يضيع أجر من أحسن عملاً.. اجتهد واستعن بالله، فكل دقيقة تدرسها تقربك من حلمك ومستقبلك المشرق!»</blockquote>
+          <div class="daily-message-author">— د. يحيى محمود</div>
+        </article>
+
+        <!-- Prominent Study Space Card (Instant jump to Focus Room) -->
+        <div class="study-space-cta" role="button" tabindex="0" onclick="switchChannel('rooms')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchChannel('rooms');}">
+          <div>
+            <div class="tag tag-success" style="margin-bottom: var(--space-sm);">بث مباشر ومذاكرة جماعية الآن</div>
+            <h2 class="study-space-title">مساحة المذاكرة 🎧</h2>
+            <p class="muted" style="margin-top: var(--space-xs);">ادخل فوراً إلى غرف التركيز الـ ١٥، حدد قائمة مهامك لليوم، وذاكر وسط زملائك بأجواء هادئة ومنضبطة.</p>
+          </div>
+          <div class="study-space-meta">
+            <span>الطلاب المتصلون الآن: <strong class="mono" style="color: var(--primary);" id="home-active-students-count">247</strong> طالب</span>
+            <span class="btn btn-primary">دخول غرفة التركيز ←</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student KPI Summary -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">دقائق التركيز المسجلة</span>
+          <span class="kpi-value" id="home-kpi-minutes">0</span>
+          <span class="kpi-note">من جلسات المؤقت والغرف</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">مهام اليوم المنجزة</span>
+          <span class="kpi-value" id="home-kpi-tasks">0 / 0</span>
+          <span class="kpi-note">من قائمة «ما تريد إنجازه اليوم»</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">المحاضرات المكتملة</span>
+          <span class="kpi-value" id="home-kpi-lectures">0 / 8</span>
+          <span class="kpi-note">متابعة شرح المنهج</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">نقاط الترتيب</span>
+          <span class="kpi-value" id="home-kpi-points">1420</span>
+          <span class="kpi-note" id="home-kpi-rank">المركز الحالي: ٤</span>
+        </div>
+      </div>
+
+      <!-- Quick Shortcuts & Prayer Times Table -->
+      <div class="card-grid">
+        <div class="panel">
+          <div class="section-head">
+            <h3 class="section-title">مواقيت <span>الصلاة</span> والتذكير</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الصلاة</th>
+                  <th>الموعد</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="prayer-times-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h3 class="section-title">أقرب <span>المواعيد</span> والامتحانات</h3>
+            <button type="button" class="btn btn-secondary" style="min-height: 36px; padding: 4px 12px;" onclick="switchChannel('schedule')">فتح جدولي</button>
+          </div>
+          <div id="home-upcoming-list" style="display: grid; gap: var(--space-sm);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. FOCUS ROOM CHANNEL (rooms.html equivalent)                       -->
+    <!-- =================================================================== -->
+    <section id="channel-rooms" class="channel-view" aria-label="غرفة التركيز">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">غرفة <span>التركيز</span> ومساحة المذاكرة 🎧</h2>
+          <p class="muted" style="margin: 0;">نظم مهام يومك وانضم إلى إحدى غرف التركيز الـ ١٥ المجهزة بالمؤقت والأجواء الصوتية الهادئة.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="switchChannel('timer')">فتح المؤقت الكامل ⏱️</button>
+      </div>
+
+      <!-- Active Joined Room Status Bar -->
+      <div id="active-room-banner" class="active-room-banner" style="display: none;">
+        <div>
+          <div class="tag tag-success" style="margin-bottom: 4px;">متصل حالياً</div>
+          <h3 style="margin: 0; color: var(--primary);" id="active-room-title">غرفة 1</h3>
+          <span class="muted" id="active-room-desc">مذاكرة صامتة وتركيز عميق</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+          <span class="mono" style="font-size: 1.35rem; font-weight: 700; color: var(--on-surface);" id="room-session-clock">00:00</span>
+          <button type="button" class="btn btn-ghost" id="ambient-toggle-btn" onclick="toggleAmbientSound()">تشغيل صوت مطر هادئ 🌧️</button>
+          <button type="button" class="btn btn-danger" onclick="leaveCurrentRoom()">مغادرة الغرفة</button>
+        </div>
+      </div>
+
+      <!-- Interactive Section: "ما تريد إنجازه اليوم" (To-Do List) -->
+      <article class="deco-frame" style="text-align: start; display: grid; gap: var(--space-md);">
+        <div class="section-head">
+          <div>
+            <h3 class="section-title">ما تريد <span>إنجازه اليوم</span></h3>
+            <p class="muted" style="margin: 0;">أضف أهدافك اليومية وتابع نسبة إنجازك لحظة بلحظة.</p>
+          </div>
+          <div style="text-align: end;">
+            <span class="mono" style="color: var(--primary); font-weight: 700;" id="todo-progress-text">0% منجز</span>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="todo-progress-bar" style="width: 0%;"></div>
+        </div>
+
+        <form onsubmit="addTodoTask(event)" class="form-grid">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="todo-input-title">المهمة المطلوب إنجازها اليوم</label>
+            <input type="text" id="todo-input-title" class="input" placeholder="مثال: حل ٣٠ سؤال فيزياء على الفصل الثالث" required>
+          </div>
+          <div class="field">
+            <label for="todo-input-subject">المادة الدراسية</label>
+            <select id="todo-input-subject" class="select">
+              <option value="عام">مراجعة عامة</option>
+              <option value="اللغة العربية">اللغة العربية</option>
+              <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+              <option value="الفيزياء">الفيزياء</option>
+              <option value="الكيمياء">الكيمياء</option>
+              <option value="الأحياء">الأحياء</option>
+              <option value="الرياضيات">الرياضيات</option>
+              <option value="التاريخ والجغرافيا">التاريخ والجغرافيا</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">إضافة مهمة +</button>
+        </form>
+
+        <div class="filter-row">
+          <button type="button" class="filter-chip is-selected" data-todo-filter="all" onclick="setTodoFilter('all')">الكل</button>
+          <button type="button" class="filter-chip" data-todo-filter="active" onclick="setTodoFilter('active')">قيد التنفيذ</button>
+          <button type="button" class="filter-chip" data-todo-filter="done" onclick="setTodoFilter('done')">مكتملة</button>
+        </div>
+
+        <ul class="todo-list" id="todo-list-container"></ul>
+      </article>
+
+      <!-- 15 Interactive Focus Rooms Grid -->
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h3 class="section-title">غرف التركيز التفاعلية <span>(١٥ غرفة مجهزة)</span></h3>
+            <p class="muted" style="margin: 0;">اختر الغرفة المناسبة لشعبتك أو نمط مذاكرتك واضغط انضمام.</p>
+          </div>
+          <div class="filter-row">
+            <button type="button" class="filter-chip is-selected" data-room-filter="all" onclick="setRoomFilter('all')">كل الغرف (15)</button>
+            <button type="button" class="filter-chip" data-room-filter="علمي" onclick="setRoomFilter('علمي')">علمي علوم ورياضة</button>
+            <button type="button" class="filter-chip" data-room-filter="أدبي" onclick="setRoomFilter('أدبي')">الشعبة الأدبية</button>
+            <button type="button" class="filter-chip" data-room-filter="عام" onclick="setRoomFilter('عام')">غرف التركيز العام</button>
+          </div>
+        </div>
+        <div class="rooms-grid" id="rooms-grid-container"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. TIMER CHANNEL                                                    -->
+    <!-- =================================================================== -->
+    <section id="channel-timer" class="channel-view" aria-label="المؤقت">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">مؤقت <span>البومودورو</span> والتركيز العميق ⏱️</h2>
+          <p class="muted" style="margin: 0;">نظّم فترات المذاكرة والراحة بذكاء لرفع الاستيعاب ومنع الإجهاد.</p>
+        </div>
+      </div>
+
+      <div class="timer-stage">
+        <div class="timer-clock-box">
+          <div class="flanked-kicker" id="timer-mode-label">جلسة تركيز — ٢٥ دقيقة</div>
+          <div class="timer-readout" id="timer-display">25:00</div>
+          <div class="progress-track" style="max-width: 340px;">
+            <div class="progress-fill" id="timer-progress-bar" style="width: 100%;"></div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); justify-content: center;">
+            <button type="button" class="btn btn-primary" id="timer-start-btn" onclick="toggleTimer()">بدء الجلسة</button>
+            <button type="button" class="btn btn-secondary" onclick="resetTimer()">إعادة ضبط</button>
+            <button type="button" class="btn btn-ghost" onclick="completeTimerNow()">تسجيل جلسة مكتملة</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-title" style="font-size: var(--subhead-size);">أنماط <span>المؤقت</span> الجاهزة</h3>
+          <div class="filter-row">
+            <button type="button" class="filter-chip is-selected" data-preset="25" onclick="selectTimerPreset(25, 'جلسة تركيز — ٢٥ دقيقة', this)">بومودورو ٢٥ د</button>
+            <button type="button" class="filter-chip" data-preset="50" onclick="selectTimerPreset(50, 'تركيز عميق — ٥٠ دقيقة', this)">تركيز عميق ٥٠ د</button>
+            <button type="button" class="filter-chip" data-preset="90" onclick="selectTimerPreset(90, 'محاكاة امتحان — ٩٠ دقيقة', this)">امتحان ٩٠ د</button>
+            <button type="button" class="filter-chip" data-preset="5" onclick="selectTimerPreset(5, 'استراحة قصيرة — ٥ دقائق', this)">استراحة ٥ د</button>
+            <button type="button" class="filter-chip" data-preset="15" onclick="selectTimerPreset(15, 'استراحة طويلة — ١٥ دقيقة', this)">استراحة ١٥ د</button>
+          </div>
+
+          <div class="form-grid" style="margin-top: var(--space-sm);">
+            <div class="field">
+              <label for="custom-timer-minutes">مدة مخصصة (بالدقائق)</label>
+              <input type="number" id="custom-timer-minutes" class="input" min="1" max="180" value="40">
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="applyCustomTimer()">تطبيق المدة</button>
+          </div>
+
+          <div class="kpi-grid" style="margin-top: var(--space-sm);">
+            <div class="kpi-card">
+              <span class="kpi-label">الجلسات المكتملة</span>
+              <span class="kpi-value" id="timer-sessions-count">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">إجمالي دقائق التركيز</span>
+              <span class="kpi-value" id="timer-total-minutes">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. ADHKAR CHANNEL                                                   -->
+    <!-- =================================================================== -->
+    <section id="channel-adhkar" class="channel-view" aria-label="الأذكار">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">الأذكار <span>اليومية</span> والسبحة الإلكترونية 📿</h2>
+          <p class="muted" style="margin: 0;">«أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ» — زاد الطالب قبل المذاكرة والامتحان.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="resetAdhkarCounts()">تصفير عداد الأذكار</button>
+      </div>
+
+      <!-- Electronic Tasbeeh -->
+      <div class="deco-frame" style="display: grid; gap: var(--space-md);">
+        <div class="flanked-kicker">السبحة الإلكترونية</div>
+        <div class="form-grid" style="max-width: 680px; margin: 0 auto; width: 100%;">
+          <div class="field">
+            <label for="tasbeeh-phrase-select">اختر الذكر</label>
+            <select id="tasbeeh-phrase-select" class="select" onchange="changeTasbeehPhrase()">
+              <option value="سبحان الله">سبحان الله</option>
+              <option value="الحمد لله">الحمد لله</option>
+              <option value="لا إله إلا الله">لا إله إلا الله</option>
+              <option value="الله أكبر">الله أكبر</option>
+              <option value="أستغفر الله العظيم وأتوب إليه">أستغفر الله العظيم وأتوب إليه</option>
+              <option value="لا حول ولا قوة إلا بالله">لا حول ولا قوة إلا بالله</option>
+              <option value="اللهم صل وسلم على نبينا محمد">اللهم صل وسلم على نبينا محمد</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>مجموع التسبيحات اليوم</label>
+            <div class="mono" style="font-size: 1.8rem; color: var(--primary); font-weight: 700;" id="tasbeeh-count-display">0</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="incrementTasbeeh()">تسبيح +</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <button type="button" class="filter-chip is-selected" data-adhkar-cat="study" onclick="setAdhkarCategory('study')">أذكار المذاكرة والامتحان</button>
+        <button type="button" class="filter-chip" data-adhkar-cat="morning" onclick="setAdhkarCategory('morning')">أذكار الصباح</button>
+        <button type="button" class="filter-chip" data-adhkar-cat="evening" onclick="setAdhkarCategory('evening')">أذكار المساء</button>
+      </div>
+
+      <div class="card-grid" id="adhkar-cards-container"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. LEADERBOARD CHANNEL                                              -->
+    <!-- =================================================================== -->
+    <section id="channel-leaderboard" class="channel-view" aria-label="الترتيب">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">لوحة <span>شرف الأوائل</span> والترتيب العام 🏆</h2>
+          <p class="muted" style="margin: 0;">تزيد نقاطك تلقائياً مع كل مهمة تنجزها، جلسة تركيز، واختبار تحله على المنصة.</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="leaderboard-podium"></div>
+
+      <div class="panel">
+        <div class="form-grid">
+          <div class="field">
+            <label for="leaderboard-division">تصفية حسب الشعبة</label>
+            <select id="leaderboard-division" class="select" onchange="renderLeaderboard()">
+              <option value="all">جميع الشعب</option>
+              <option value="علمي علوم">علمي علوم</option>
+              <option value="علمي رياضة">علمي رياضة</option>
+              <option value="أدبي">أدبي</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="leaderboard-search">بحث عن طالب</label>
+            <input type="text" id="leaderboard-search" class="input" placeholder="اكتب اسم الطالب..." oninput="renderLeaderboard()">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المركز</th>
+                <th>اسم الطالب</th>
+                <th>الشعبة</th>
+                <th>ساعات المذاكرة</th>
+                <th>الاختبارات</th>
+                <th>النقاط</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. COMMUNITY CHANNEL                                                -->
+    <!-- =================================================================== -->
+    <section id="channel-community" class="channel-view" aria-label="المجتمع">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">مجتمع <span>الطلاب</span> والمناقشات العلمية 👥</h2>
+          <p class="muted" style="margin: 0;">اسأل في المنهج، شارك ملخصاتك، وتفاعل مع إجابات زملائك.</p>
+        </div>
+      </div>
+
+      <div class="panel-filled">
+        <h3 style="margin: 0; color: var(--primary);">إضافة سؤال أو مشاركة جديدة</h3>
+        <form onsubmit="addCommunityPost(event)" class="form-grid">
+          <div class="field">
+            <label for="post-author-input">اسمك</label>
+            <input type="text" id="post-author-input" class="input" value="طالب مجتهد" required>
+          </div>
+          <div class="field">
+            <label for="post-subject-input">المادة / القسم</label>
+            <select id="post-subject-input" class="select">
+              <option value="الفيزياء">الفيزياء</option>
+              <option value="الكيمياء">الكيمياء</option>
+              <option value="اللغة العربية">اللغة العربية</option>
+              <option value="الأحياء">الأحياء</option>
+              <option value="الرياضيات">الرياضيات</option>
+              <option value="التاريخ والجغرافيا">التاريخ والجغرافيا</option>
+              <option value="نصائح المذاكرة">نصائح المذاكرة</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="post-body-input">نص السؤال أو المشاركة</label>
+            <textarea id="post-body-input" class="textarea" placeholder="اكتب سؤالك بالتفصيل لنساعدك في حله..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">نشر في المجتمع</button>
+        </form>
+      </div>
+
+      <div class="filter-row" id="community-filter-row">
+        <button type="button" class="filter-chip is-selected" data-comm-filter="all" onclick="setCommunityFilter('all')">الكل</button>
+        <button type="button" class="filter-chip" data-comm-filter="الفيزياء" onclick="setCommunityFilter('الفيزياء')">الفيزياء</button>
+        <button type="button" class="filter-chip" data-comm-filter="الكيمياء" onclick="setCommunityFilter('الكيمياء')">الكيمياء</button>
+        <button type="button" class="filter-chip" data-comm-filter="اللغة العربية" onclick="setCommunityFilter('اللغة العربية')">اللغة العربية</button>
+        <button type="button" class="filter-chip" data-comm-filter="الأحياء" onclick="setCommunityFilter('الأحياء')">الأحياء</button>
+        <button type="button" class="filter-chip" data-comm-filter="نصائح المذاكرة" onclick="setCommunityFilter('نصائح المذاكرة')">نصائح المذاكرة</button>
+      </div>
+
+      <div style="display: grid; gap: var(--space-md);" id="community-posts-container"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 7. SCHEDULE CHANNEL                                                 -->
+    <!-- =================================================================== -->
+    <section id="channel-schedule" class="channel-view" aria-label="جدولي">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">جدولي <span>الدراسي</span> ومواعيد الحصص 📅</h2>
+          <p class="muted" style="margin: 0;">جدول محاضرات المنصة بالإضافة إلى مواعيد مذاكرتك الشخصية.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin: 0; color: var(--primary);">أضف موعداً لجدولك الشخصي</h3>
+        <form onsubmit="addScheduleItem(event)" class="form-grid">
+          <div class="field">
+            <label for="sched-day">اليوم</label>
+            <select id="sched-day" class="select">
+              <option value="السبت">السبت</option>
+              <option value="الأحد">الأحد</option>
+              <option value="الإثنين">الإثنين</option>
+              <option value="الثلاثاء">الثلاثاء</option>
+              <option value="الأربعاء">الأربعاء</option>
+              <option value="الخميس">الخميس</option>
+              <option value="الجمعة">الجمعة</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sched-time">الساعة</label>
+            <input type="text" id="sched-time" class="input" placeholder="مثال: 06:00 مساءً" required>
+          </div>
+          <div class="field">
+            <label for="sched-title">المادة / عنوان الحصة</label>
+            <input type="text" id="sched-title" class="input" placeholder="مثال: مراجعة الكيمياء العضوية" required>
+          </div>
+          <button type="submit" class="btn btn-primary">إضافة للجدول +</button>
+        </form>
+      </div>
+
+      <div class="filter-row">
+        <button type="button" class="filter-chip is-selected" data-day-filter="all" onclick="setScheduleDayFilter('all')">كل الأسبوع</button>
+        <button type="button" class="filter-chip" data-day-filter="السبت" onclick="setScheduleDayFilter('السبت')">السبت</button>
+        <button type="button" class="filter-chip" data-day-filter="الأحد" onclick="setScheduleDayFilter('الأحد')">الأحد</button>
+        <button type="button" class="filter-chip" data-day-filter="الإثنين" onclick="setScheduleDayFilter('الإثنين')">الإثنين</button>
+        <button type="button" class="filter-chip" data-day-filter="الثلاثاء" onclick="setScheduleDayFilter('الثلاثاء')">الثلاثاء</button>
+        <button type="button" class="filter-chip" data-day-filter="الأربعاء" onclick="setScheduleDayFilter('الأربعاء')">الأربعاء</button>
+        <button type="button" class="filter-chip" data-day-filter="الخميس" onclick="setScheduleDayFilter('الخميس')">الخميس</button>
+        <button type="button" class="filter-chip" data-day-filter="الجمعة" onclick="setScheduleDayFilter('الجمعة')">الجمعة</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>اليوم</th>
+              <th>الموعد</th>
+              <th>الحصة / المهمة</th>
+              <th>النوع</th>
+              <th>الحالة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="schedule-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 8. OMITTED PARTS CHANNEL                                            -->
+    <!-- =================================================================== -->
+    <section id="channel-omitted" class="channel-view" aria-label="ملغي">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">الأجزاء <span>الملغية</span> وللاطلاع فقط من المنهج 🚫</h2>
+          <p class="muted" style="margin: 0;">دليل محدث بالأجزاء غير المقررة في امتحانات الثانوية العامة لتوفير وقتك ومجهودك.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="form-grid">
+          <div class="field">
+            <label for="omitted-subject-filter">تصفية بالمادة</label>
+            <select id="omitted-subject-filter" class="select" onchange="renderOmitted()">
+              <option value="all">جميع المواد</option>
+              <option value="اللغة العربية">اللغة العربية</option>
+              <option value="الفيزياء">الفيزياء</option>
+              <option value="الكيمياء">الكيمياء</option>
+              <option value="الأحياء">الأحياء</option>
+              <option value="الجيولوجيا">الجيولوجيا</option>
+              <option value="الرياضيات">الرياضيات</option>
+              <option value="التاريخ">التاريخ</option>
+              <option value="الفلسفة والمنطق">الفلسفة والمنطق</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="omitted-search-input">بحث باسم الدرس أو الفصل</label>
+            <input type="text" id="omitted-search-input" class="input" placeholder="ابحث هنا..." oninput="renderOmitted()">
+          </div>
+        </div>
+
+        <div class="card-grid" id="omitted-cards-container"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 9. DAILY WIRD & SURAH AL-KAHF CHANNEL                               -->
+    <!-- =================================================================== -->
+    <section id="channel-wird" class="channel-view" aria-label="الورد اليومي">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">الورد <span>اليومي</span> وسورة الكهف 📖</h2>
+          <p class="muted" style="margin: 0;">اجعل للقرآن نصيباً ثابتاً من يومك؛ يفتح الله به الفهم ويبارك في الوقت.</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">الصفحة الحالية في المصحف</span>
+          <span class="kpi-value" id="wird-current-page">1</span>
+          <span class="kpi-note">من ٦٠٤ صفحة</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">سلسلة الالتزام اليومي</span>
+          <span class="kpi-value" id="wird-streak-count">0 يوم</span>
+          <span class="kpi-note">استمر بدون انقطاع</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">مقدار الورد المختار</span>
+          <span class="kpi-value" id="wird-target-pages">4 صفحات</span>
+          <span class="kpi-note">بعد كل صلاة أو قبل المذاكرة</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="form-grid">
+          <div class="field">
+            <label for="wird-target-select">تحديد مقدار الورد اليومي</label>
+            <select id="wird-target-select" class="select" onchange="updateWirdTarget(this.value)">
+              <option value="2">صفحتان يومياً</option>
+              <option value="4" selected>٤ صفحات يومياً</option>
+              <option value="10">١٠ صفحات يومياً (نصف جزء)</option>
+              <option value="20">٢٠ صفحة يومياً (جزء كامل)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="completeDailyWird()">تسجيل إتمام ورد اليوم ✓</button>
+          <button type="button" class="btn btn-secondary" onclick="advanceWirdPages(1)">تقدم صفحة +١</button>
+        </div>
+      </div>
+
+      <!-- Surah Al-Kahf Reader -->
+      <article class="deco-frame" style="text-align: start; display: grid; gap: var(--space-md);">
+        <div class="section-head">
+          <div>
+            <h3 class="section-title">سورة <span>الكهف</span> (نور ما بين الجمعتين)</h3>
+            <p class="muted" style="margin: 0;">مقسمة إلى مقاطع ميسرة للقراءة اليومية أو يوم الجمعة، مع حفظ موضع القراءة.</p>
+          </div>
+          <div style="display: flex; gap: var(--space-xs); align-items: center;">
+            <button type="button" class="btn btn-ghost" style="min-height: 38px; padding: 4px 10px;" onclick="adjustQuranFont(-2)">أ-</button>
+            <button type="button" class="btn btn-ghost" style="min-height: 38px; padding: 4px 10px;" onclick="adjustQuranFont(2)">أ+</button>
+          </div>
+        </div>
+
+        <div class="filter-row" id="kahf-sections-tabs"></div>
+        <div id="kahf-reader-box" class="quran-text" style="font-size: 1.45rem; background-color: var(--background); border: var(--bronze-rule); padding: var(--space-lg);"></div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <span class="muted" id="kahf-status-label">المقطع الحالي: ١ من ٤</span>
+          <button type="button" class="btn btn-primary" id="kahf-mark-btn" onclick="markKahfSectionRead()">تحديد المقطع كمقروء ✓</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 10. EXAMS CHANNEL                                                   -->
+    <!-- =================================================================== -->
+    <section id="channel-exams" class="channel-view" aria-label="الامتحانات">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">الامتحانات <span>الإلكترونية</span> ونماذج التدريب 🎯</h2>
+          <p class="muted" style="margin: 0;">اختبر مستواك بنظام البابل شيت الحديث مع تصحيح فوري وشرح للإجابات.</p>
+        </div>
+      </div>
+
+      <div id="exams-list-view" class="card-grid"></div>
+
+      <div id="exam-runner-view" class="deco-frame" style="display: none; text-align: start; gap: var(--space-md);">
+        <div class="section-head">
+          <div>
+            <h3 class="section-title" id="runner-exam-title">امتحان</h3>
+            <span class="muted" id="runner-exam-meta"></span>
+          </div>
+          <button type="button" class="btn btn-ghost" onclick="closeExamRunner()">العودة لقائمة الامتحانات</button>
+        </div>
+        <div id="runner-questions-container" style="display: grid; gap: var(--space-md);"></div>
+        <div id="runner-result-box" style="display: none;" class="panel-filled"></div>
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" id="runner-submit-btn" onclick="submitExamAnswers()">إنهاء وتصحيح الامتحان ✓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 11. LECTURES CHANNEL                                                -->
+    <!-- =================================================================== -->
+    <section id="channel-lectures" class="channel-view" aria-label="المحاضرات">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">مكتبة <span>المحاضرات</span> والشروحات 📚</h2>
+          <p class="muted" style="margin: 0;">شاهد ملخصات المحاضرات، راجع أهم القوانين، وسجل تقدمك في المنهج.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="form-grid">
+          <div class="field">
+            <label for="lectures-subject-filter">تصفية بالمادة</label>
+            <select id="lectures-subject-filter" class="select" onchange="renderLectures()">
+              <option value="all">جميع المواد</option>
+              <option value="الفيزياء">الفيزياء</option>
+              <option value="الكيمياء">الكيمياء</option>
+              <option value="اللغة العربية">اللغة العربية</option>
+              <option value="الأحياء">الأحياء</option>
+              <option value="الرياضيات">الرياضيات</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lectures-status-filter">حالة المشاهدة</label>
+            <select id="lectures-status-filter" class="select" onchange="renderLectures()">
+              <option value="all">الكل</option>
+              <option value="pending">لم تكتمل بعد</option>
+              <option value="completed">مكتملة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card-grid" id="lectures-grid-container"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 12. DOCTOR'S CONTROL PANEL                                          -->
+    <!-- =================================================================== -->
+    <section id="channel-doctor" class="channel-view" aria-label="لوحة الدكتور">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">لوحة تحكم <span>الدكتور يحيى محمود</span> ⚙️</h2>
+          <p class="muted" style="margin: 0;">إدارة رسالة اليوم، نشر المحاضرات، تحديث الأجزاء الملغية، ومتابعة إحصائيات الطلاب.</p>
+        </div>
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" onclick="exportStudentData()">تصدير البيانات (JSON)</button>
+          <button type="button" class="btn btn-danger" id="reset-all-btn" onclick="resetPlatformData(this)">إعادة ضبط بياناتي</button>
+        </div>
+      </div>
+
+      <!-- Analytics Chart -->
+      <div class="panel">
+        <h3 style="margin: 0; color: var(--primary);">مؤشر تفاعل الطلاب وإنجاز المحاضرات حسب المواد</h3>
+        <div class="chart-box">
+          <canvas id="doctor-analytics-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <!-- Edit Daily Message & Reminder -->
+        <div class="panel">
+          <h3 style="margin: 0; color: var(--primary);">تحديث رسالة اليوم والتذكير</h3>
+          <form onsubmit="saveDoctorMessage(event)" style="display: grid; gap: var(--space-md);">
+            <div class="field">
+              <label for="doc-daily-message">نص رسالة اليوم</label>
+              <textarea id="doc-daily-message" class="textarea" required></textarea>
+            </div>
+            <div class="field">
+              <label for="doc-daily-reminder">التذكير اليومي بالشريط العلوي</label>
+              <input type="text" id="doc-daily-reminder" class="input" required>
+            </div>
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+              <button type="button" class="btn btn-ghost" onclick="restoreDefaultDoctorMessage()">استعادة الافتراضي</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Add New Lecture -->
+        <div class="panel">
+          <h3 style="margin: 0; color: var(--primary);">نشر محاضرة جديدة</h3>
+          <form onsubmit="publishNewLecture(event)" style="display: grid; gap: var(--space-md);">
+            <div class="field">
+              <label for="doc-lec-title">عنوان المحاضرة</label>
+              <input type="text" id="doc-lec-title" class="input" placeholder="مثال: الحث الكهرومغناطيسي — الجزء الثاني" required>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="doc-lec-subject">المادة</label>
+                <select id="doc-lec-subject" class="select">
+                  <option value="الفيزياء">الفيزياء</option>
+                  <option value="الكيمياء">الكيمياء</option>
+                  <option value="اللغة العربية">اللغة العربية</option>
+                  <option value="الأحياء">الأحياء</option>
+                  <option value="الرياضيات">الرياضيات</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="doc-lec-duration">المدة</label>
+                <input type="text" id="doc-lec-duration" class="input" placeholder="٥٥ دقيقة" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="doc-lec-notes">ملخص النقاط الرئيسية</label>
+              <textarea id="doc-lec-notes" class="textarea" placeholder="أهم القوانين والأفكار بالمحاضرة..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">إضافة للمكتبة +</button>
+          </form>
+        </div>
+
+        <!-- Add Omitted Item -->
+        <div class="panel">
+          <h3 style="margin: 0; color: var(--primary);">إضافة جزء ملغي للمنهج</h3>
+          <form onsubmit="addOmittedTopic(event)" style="display: grid; gap: var(--space-md);">
+            <div class="form-grid">
+              <div class="field">
+                <label for="doc-omit-subject">المادة</label>
+                <select id="doc-omit-subject" class="select">
+                  <option value="اللغة العربية">اللغة العربية</option>
+                  <option value="الفيزياء">الفيزياء</option>
+                  <option value="الكيمياء">الكيمياء</option>
+                  <option value="الأحياء">الأحياء</option>
+                  <option value="التاريخ">التاريخ</option>
+                  <option value="الرياضيات">الرياضيات</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="doc-omit-status">التصنيف</label>
+                <select id="doc-omit-status" class="select">
+                  <option value="ملغي بالكامل">ملغي بالكامل</option>
+                  <option value="للاطلاع فقط">للاطلاع فقط</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="doc-omit-topic">الدرس / الصفحات</label>
+              <input type="text" id="doc-omit-topic" class="input" placeholder="مثال: الوحدة الرابعة — درس..." required>
+            </div>
+            <button type="submit" class="btn btn-primary">إضافة للقائمة +</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script src="script.js"></script>
+</body>
+</html>
